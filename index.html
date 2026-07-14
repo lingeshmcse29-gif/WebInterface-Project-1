@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stopwatch</title>
+<style>
+  body {
+    background: #111;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+ 
+  h1 {
+    margin-bottom: 10px;
+  }
+ 
+  #display {
+    font-size: 3rem;
+    background: #222;
+    padding: 20px 40px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+ 
+  .buttons button {
+    background: #333;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+ 
+  .buttons button:hover {
+    background: #555;
+  }
+ 
+  #startBtn {
+    background: #2e7d32;
+  }
+ 
+  #startBtn:hover {
+    background: #388e3c;
+  }
+ 
+  #pauseBtn {
+    background: #ef6c00;
+  }
+ 
+  #pauseBtn:hover {
+    background: #f57c00;
+  }
+ 
+  #resetBtn {
+    background: #c62828;
+  }
+ 
+  #resetBtn:hover {
+    background: #d32f2f;
+  }
+ 
+  #lapBtn {
+    background: #1565c0;
+  }
+ 
+  #lapBtn:hover {
+    background: #1976d2;
+  }
+ 
+  #laps {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+    width: 260px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+ 
+  #laps li {
+    background: #222;
+    padding: 8px 15px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+ 
+  #laps li span:first-child {
+    color: #aaa;
+  }
+</style>
+</head>
+<body>
+ 
+  <h1>Stopwatch</h1>
+  <div id="display">00:00:00.00</div>
+ 
+  <div class="buttons">
+    <button id="startBtn" onclick="toggleTimer()">Start</button>
+    <button id="lapBtn" onclick="addLap()">Lap</button>
+    <button id="resetBtn" onclick="resetTimer()">Reset</button>
+  </div>
+ 
+  <ul id="laps"></ul>
+ 
+<script>
+  var startTime = 0;
+  var elapsedTime = 0;
+  var timerInterval = null;
+  var running = false;
+ 
+  function formatTime(ms) {
+    var hours = Math.floor(ms / 3600000);
+    var minutes = Math.floor((ms % 3600000) / 60000);
+    var seconds = Math.floor((ms % 60000) / 1000);
+    var centiseconds = Math.floor((ms % 1000) / 10);
+ 
+    function pad(num) {
+      return num.toString().padStart(2, '0');
+    }
+ 
+    return pad(hours) + ":" + pad(minutes) + ":" + pad(seconds) + "." + pad(centiseconds);
+  }
+ 
+  function updateDisplay() {
+    var currentTime = Date.now() - startTime + elapsedTime;
+    document.getElementById("display").innerHTML = formatTime(currentTime);
+  }
+ 
+  function toggleTimer() {
+    var btn = document.getElementById("startBtn");
+    if (!running) {
+      running = true;
+      startTime = Date.now();
+      timerInterval = setInterval(updateDisplay, 10);
+      btn.innerHTML = "Pause";
+      btn.style.background = "#ef6c00";
+    } else {
+      running = false;
+      clearInterval(timerInterval);
+      elapsedTime += Date.now() - startTime;
+      btn.innerHTML = "Start";
+      btn.style.background = "#2e7d32";
+    }
+  }
+ 
+  function resetTimer() {
+    running = false;
+    clearInterval(timerInterval);
+    elapsedTime = 0;
+    startTime = 0;
+    lapCount = 0;
+    document.getElementById("display").innerHTML = "00:00:00.00";
+    document.getElementById("laps").innerHTML = "";
+    var btn = document.getElementById("startBtn");
+    btn.innerHTML = "Start";
+    btn.style.background = "#2e7d32";
+  }
+ 
+  var lapCount = 0;
+ 
+  function addLap() {
+    if (running) {
+      lapCount++;
+      var currentTime = Date.now() - startTime + elapsedTime;
+      var lapsList = document.getElementById("laps");
+      var li = document.createElement("li");
+      li.innerHTML = "<span>Lap " + lapCount + "</span><span>" + formatTime(currentTime) + "</span>";
+      lapsList.insertBefore(li, lapsList.firstChild);
+    }
+  }
+</script>
+ 
+</body>
+</html>
